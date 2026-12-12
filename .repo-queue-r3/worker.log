@@ -1,0 +1,9 @@
+[2026-12-12T03:22:28.174Z] 入队 rq-mxjun1l9-628gyx repo=clawhunt-2669-tone-guide (AsterCode/2669)
+[2026-12-12T03:22:37.123Z] 处理 rq-mxjun1l9-628gyx repo=clawhunt-2669-tone-guide（第1次）
+[2026-12-12T03:22:39.433Z] 仓库已存在，复用: liaoyuqing/clawhunt-2669-tone-guide
+[2026-12-12T03:22:43.635Z] 常规 push 失败: To https://github.com/liaoyuqing/clawhunt-2669-tone-guide.git
+ ! [rejected]        HEAD -> main (fetch first)
+error: failed to push some refs to 'https://github.com/liaoyuqing/clawhunt-2669-tone-guide
+[2026-12-12T03:22:43.636Z] 检测到分支不同源或被拒，转 REST 串行写入
+[2026-12-12T03:22:43.637Z] REST 兜底推送 clawhunt-2669-tone-guide 分支 main
+[2026-12-12T03:23:04.987Z] 完成 rq-mxjun1l9-628gyx -> https://github.com/liaoyuqing/clawhunt-2669-tone-guide

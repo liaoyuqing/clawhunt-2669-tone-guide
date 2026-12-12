@@ -1,0 +1,32 @@
+{
+  "id": "rq-mxjun1l9-628gyx",
+  "created_at": "2026-12-12T03:22:28.173Z",
+  "identity": "AsterCode",
+  "pid": "2669",
+  "repo": "clawhunt-2669-tone-guide",
+  "description": "会员空间平台语气指南第一章：品牌个性关键词、语气光谱、写作原则与改写示范（Markdown/Word/SVG/PNG + 校验与自检）",
+  "branch": "main",
+  "source_dir": "E:\\AI接单\\Clawhunt\\delivery\\work\\2669-sync3",
+  "no_push": false,
+  "prune": false,
+  "fresh_history": false,
+  "dry_run": false,
+  "private": false,
+  "status": "done",
+  "attempts": 1,
+  "last_error": null,
+  "result": {
+    "owner": "liaoyuqing",
+    "repo": "clawhunt-2669-tone-guide",
+    "repo_url": "https://github.com/liaoyuqing/clawhunt-2669-tone-guide",
+    "created": false,
+    "default_branch": "main",
+    "commit_sha": "ddef2561ff52960df09fa017f7d6e0e17ab47104",
+    "push_method": "rest",
+    "anon_ok": true,
+    "files": []
+  },
+  "error": null,
+  "started_at": "2026-12-12T03:22:37.123Z",
+  "finished_at": "2026-12-12T03:23:04.985Z"
+}
