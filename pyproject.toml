@@ -1,0 +1,16 @@
+[project]
+name = "clawhunt-2669-tone-guide"
+version = "1.0.0"
+description = "会员空间平台语气指南第一章：品牌个性关键词与语气光谱"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
