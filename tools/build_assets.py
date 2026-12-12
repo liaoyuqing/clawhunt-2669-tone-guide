@@ -7,8 +7,12 @@
 
 from __future__ import annotations
 
+import argparse
+import io
 import json
 import re
+import zipfile
+from datetime import datetime
 from pathlib import Path
 
 import matplotlib
@@ -52,7 +56,7 @@ def read_spectrum(text: str) -> list[dict]:
     return data
 
 
-def draw_chart(data: list[dict]) -> None:
+def draw_chart(data: list[dict], out_root: Path) -> None:
     matplotlib.rcParams["font.family"] = ["Microsoft YaHei", "DejaVu Sans"]
     matplotlib.rcParams["axes.unicode_minus"] = False
     matplotlib.rcParams["svg.fonttype"] = "none"
@@ -76,10 +80,14 @@ def draw_chart(data: list[dict]) -> None:
     fig.suptitle("会员空间平台 · 语气光谱（三条轴，0–100）", fontsize=14)
     fig.text(0.5, 0.01, "数值为校准锚点，同一场景允许 ±15 浮动", ha="center", fontsize=9, color="#555555")
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
-    root = ROOT / "assets"
+    root = out_root / "assets"
     root.mkdir(parents=True, exist_ok=True)
     fig.savefig(root / "tone-spectrum.png", dpi=180)
-    fig.savefig(root / "tone-spectrum.svg")
+    svg_path = root / "tone-spectrum.svg"
+    fig.savefig(svg_path)
+    # 固定 SVG 内嵌的生成时间，保证同一份 Markdown 生成的矢量图逐字节一致。
+    svg_text = relabel_svg(svg_path.read_text(encoding="utf-8"))
+    svg_path.write_text(svg_text, encoding="utf-8")
     plt.close(fig)
 
 
@@ -123,11 +131,35 @@ def add_runs(par, text: str) -> None:
             par.add_run(part)
 
 
-def build_docx(text: str) -> None:
+def relabel_svg(svg: str) -> str:
+    """固定 SVG 的生成时间与随机 clipPath id，让同一份 Markdown 生成的矢量图逐字节一致。"""
+    svg = re.sub(r"<dc:date>[^<]*</dc:date>", "<dc:date>2020-01-01T00:00:00</dc:date>", svg)
+    return re.sub(r"\b([mp])[0-9a-f]{10}\b", r"\g<1>0f0f0f0f0", svg)
+
+
+def normalize_docx(path: Path) -> None:
+    """固定 zip 条目时间戳与顺序，让同一份 Markdown 生成逐字节相同的 docx。"""
+    src = zipfile.ZipFile(io.BytesIO(path.read_bytes()))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as dst:
+        for name in src.namelist():
+            info = zipfile.ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o600 << 16
+            dst.writestr(info, src.read(name))
+    path.write_bytes(buf.getvalue())
+
+
+def build_docx(text: str, out_root: Path) -> None:
     doc = Document()
     style = doc.styles["Normal"]
     style.font.name = "Microsoft YaHei"
     style.font.size = Pt(10.5)
+    core = doc.core_properties
+    core.created = datetime(2020, 1, 1)
+    core.modified = datetime(2020, 1, 1)
+    core.last_modified_by = ""
+    core.revision = 1
     for kind, payload in parse_blocks(text):
         if kind == "h0":
             doc.add_heading(payload, level=0)
@@ -152,26 +184,34 @@ def build_docx(text: str) -> None:
                     table.cell(r, c).text = cell
         else:
             add_runs(doc.add_paragraph(), payload)
-    doc.save(ROOT / "docs" / "tone-guide-ch1.docx")
+    target = out_root / "docs" / "tone-guide-ch1.docx"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    doc.save(target)
+    normalize_docx(target)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(ROOT), help="产物输出根目录（默认仓库根）")
+    args = ap.parse_args(argv)
+    out_root = Path(args.out).resolve()
     text = GUIDE.read_text(encoding="utf-8")
     data = read_spectrum(text)
     if len(data) != 6:
         raise SystemExit(f"场景应为 6 个，实际 {len(data)}")
-    (ROOT / "assets" / "spectrum_data.json").write_text(
+    (out_root / "assets").mkdir(parents=True, exist_ok=True)
+    (out_root / "assets" / "spectrum_data.json").write_text(
         json.dumps({"axes": AXES, "scenarios": data}, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    draw_chart(data)
-    build_docx(text)
+    draw_chart(data, out_root)
+    build_docx(text, out_root)
     for name in (
         "assets/spectrum_data.json",
         "assets/tone-spectrum.svg",
         "assets/tone-spectrum.png",
         "docs/tone-guide-ch1.docx",
     ):
-        p = ROOT / name
+        p = out_root / name
         print(f"{name} {p.stat().st_size} bytes")
     return 0
 

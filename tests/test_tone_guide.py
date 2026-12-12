@@ -40,7 +40,7 @@ def test_ac4_no_real_brand_phone_email():
     errors, stats = V.check_compliance(TEXT)
     assert errors == []
     assert stats["phones"] == 0 and stats["emails"] == 0 and stats["brand_hits"] == 0
-    assert stats["companies"] >= 1
+    assert stats["entities"] >= 3
 
 
 def test_full_report_passes():
@@ -68,16 +68,16 @@ def test_reverse_control_brand_detected():
 
 
 FICTIONAL_NAMES = (
-    "虚构云帆科技",
-    "示例星海文化",
-    "虚构青禾咨询",
-    "示例远山实业",
-    "虚构川行传媒",
-    "示例木野工作室",
-    "虚构北辰科技",
-    "示例清和咨询",
-    "虚构白鹭文化",
-    "示例长风实业",
+    "云帆科技（虚构示例）",
+    "星海文化（虚构示例）",
+    "青禾咨询（虚构示例）",
+    "远山实业（虚构示例）",
+    "川行传媒（虚构示例）",
+    "木野工作室（虚构示例）",
+    "北辰科技（虚构示例）",
+    "清和咨询（虚构示例）",
+    "白鹭文化（虚构示例）",
+    "长风实业（虚构示例）",
 )
 
 LEGAL_FORM_NAMES = (
@@ -94,7 +94,7 @@ LEGAL_FORM_NAMES = (
 def test_fictional_names_pass(name):
     errors, stats = V.check_compliance(TEXT + f"\n团队隶属于{name}。\n")
     assert errors == [], errors
-    assert stats["companies"] >= 1
+    assert stats["entities"] >= 1
 
 
 @pytest.mark.parametrize("name", LEGAL_FORM_NAMES)
