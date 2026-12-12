@@ -2,6 +2,6 @@ AC1 PASS (keywords=4, pairs=12)
 AC2 PASS (scenes=6, axes=3)
 AC3 PASS (principles=10)
 AC4 PASS (phones=0, emails=0, entities=6, brand_hits=0)
-AC5-files PASS (docx=42064, png=123776)
+AC5-files PASS (docx=42151, png=123776)
 RESULT PASS
 report -> evidence\validation.json

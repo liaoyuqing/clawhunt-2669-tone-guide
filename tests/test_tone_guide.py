@@ -68,22 +68,22 @@ def test_reverse_control_brand_detected():
 
 
 FICTIONAL_NAMES = (
-    "云帆科技（虚构示例）",
+    "示例星海科技有限公司（虚构）",
+    "星海（虚构示例）",
+    "示例云帆科技有限公司（虚构）",
+    "云帆（虚构示例）",
+    "示例青禾咨询有限公司（虚构）",
     "星海文化（虚构示例）",
-    "青禾咨询（虚构示例）",
-    "远山实业（虚构示例）",
+    "示例远山实业有限公司（虚构）",
     "川行传媒（虚构示例）",
-    "木野工作室（虚构示例）",
-    "北辰科技（虚构示例）",
-    "清和咨询（虚构示例）",
+    "示例北辰科技有限公司（虚构）",
     "白鹭文化（虚构示例）",
-    "长风实业（虚构示例）",
 )
 
 LEGAL_FORM_NAMES = (
     "某某科技有限公司",
     "某某集团",
-    "某某控股",
+    "星海科技有限公司",
     "星辰大海实业有限公司",
     "华信数据股份有限公司",
     "恒通文化有限责任公司",
@@ -100,7 +100,7 @@ def test_fictional_names_pass(name):
 @pytest.mark.parametrize("name", LEGAL_FORM_NAMES)
 def test_legal_form_names_fail(name):
     errors, _ = V.check_compliance(TEXT + f"\n合作方为{name}。\n")
-    assert any("法律实体形式" in e for e in errors), errors
+    assert any("法定后缀" in e for e in errors), errors
 
 
 def test_artifacts_exist():

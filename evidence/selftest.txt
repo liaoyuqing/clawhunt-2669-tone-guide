@@ -1,4 +1,4 @@
-docs/tone-guide-ch1.docx delivered=814fb03565ad47e1 rebuilt=814fb03565ad47e1 OK
+docs/tone-guide-ch1.docx delivered=637bae8b381947f9 rebuilt=637bae8b381947f9 OK
 assets/spectrum_data.json delivered=096fac24a4890e76 rebuilt=096fac24a4890e76 OK
 assets/tone-spectrum.svg delivered=05a8b39065fb3b3c rebuilt=05a8b39065fb3b3c OK
 assets/tone-spectrum.png delivered=a92cd747b198f1d6 rebuilt=a92cd747b198f1d6 OK

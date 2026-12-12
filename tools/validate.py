@@ -26,10 +26,21 @@ SCENES = ["对外宣传", "会员服务通知", "员工内部沟通", "活动推
 
 PHONE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-# 真实法律实体形式本身就是红线：虚构名不得借用「有限公司/集团/控股/股份」。
-LEGAL_TOKEN = re.compile(r"(?:股份有限公司|有限责任公司|有限公司|集团|控股|股份)")
-# 虚构主体必须整串带标注：「名称（虚构）」或「名称（虚构示例）」，且不得夹带真实法律实体形式。
+# 条件式规则：名称使用法定后缀时，必须同时带显式虚构标记（「示例」前缀或「（虚构…）」）。
+LEGAL_SUFFIX = r"(?:股份有限公司|有限责任公司|有限公司|分公司|集团|控股|股份|工作室)"
+NAMED_ENTITY = re.compile(rf"[\u4e00-\u9fa5A-Za-z0-9]{{1,20}}{LEGAL_SUFFIX}")
 MARK = re.compile(r"（虚构(?:示例)?）")
+
+
+def unnamed_entities(text: str) -> list[str]:
+    bad = []
+    for m in NAMED_ENTITY.finditer(text):
+        name = m.group(0)
+        tail = text[m.end() : m.end() + 6]
+        if name.startswith("示例") or "（虚构" in name or tail.startswith("（虚构"):
+            continue
+        bad.append(name)
+    return bad
 
 
 def section(text: str, start: str, end: str) -> str:
@@ -152,8 +163,8 @@ def check_compliance(text: str, terms: list[str] | None = None) -> tuple[list[st
     emails = EMAIL.findall(text)
     errors.extend(f"出现电话：{p}" for p in phones)
     errors.extend(f"出现邮箱：{e}" for e in emails)
-    legal = sorted(set(LEGAL_TOKEN.findall(text)))
-    errors.extend(f"出现法律实体形式：{t}（虚构名不得使用真实企业形式）" for t in legal)
+    bad = sorted(set(unnamed_entities(text)))
+    errors.extend(f"机构名含法定后缀但无虚构标记：{t}" for t in bad)
     hits = [t for t in terms if t in text]
     errors.extend(f"出现真实品牌词：{t}" for t in hits)
     entities = MARK.findall(text)

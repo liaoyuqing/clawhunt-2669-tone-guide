@@ -26,7 +26,7 @@
 | AC1 | 4 个品牌个性关键词各有定义与 3 组「是 / 不是」对照 | `docs/tone-guide-ch1.md` 第一节，4 个 `###` 小节 × 3 行表格（共 12 组） | `evidence/validate.txt`: `AC1 PASS (keywords=4, pairs=12)` |
 | AC2 | 语气光谱覆盖 3 条轴与 6 类场景，每场景 1 句示范 | 第二节场景位置表（6 行 × 3 个 0–100 数值 + 示范句）；`assets/tone-spectrum.svg/png` 三联图 | `AC2 PASS (scenes=6, axes=3)`；图表由同一张表生成 |
 | AC3 | 写作原则不少于 8 条，改写对照 10 组，全部虚构 | 第三节 10 条原则；第四节 10 组「改写前 / 改写后」 | `AC3 PASS (principles=10)`、`AC3 PASS (rewrite_pairs=10)` |
-| AC4 | 不出现真实品牌名、人名、电话或邮箱 | 全部示例为「星海（虚构示例）」「张三（虚构）」等；校验器扫描电话、邮箱、法律实体后缀（有限公司/集团/控股/股份）与品牌词表 | `AC4 PASS (phones=0, emails=0, entities=6, brand_hits=0)` |
+| AC4 | 不出现真实品牌名、人名、电话或邮箱 | 全部示例为「示例星海科技有限公司（虚构）」「张三（虚构）」等；校验器扫描电话、邮箱，并对含法定后缀（有限公司/集团/控股/股份/分公司/工作室）的机构名要求同时带「示例」前缀或「（虚构…）」标记，再比品牌词表 | `AC4 PASS (phones=0, emails=0, entities=6, brand_hits=0)` |
 
 ## 环境与依赖
 
@@ -54,7 +54,7 @@ python tools/build_assets.py
 assets/spectrum_data.json 1993 bytes
 assets/tone-spectrum.svg 32246 bytes
 assets/tone-spectrum.png 123776 bytes
-docs/tone-guide-ch1.docx 42064 bytes
+docs/tone-guide-ch1.docx 42151 bytes
 ```
 
 ## 同源自检
@@ -68,7 +68,7 @@ python tools/selftest.py
 实测输出：
 
 ```text
-docs/tone-guide-ch1.docx delivered=814fb03565ad47e1 rebuilt=814fb03565ad47e1 OK
+docs/tone-guide-ch1.docx delivered=637bae8b381947f9 rebuilt=637bae8b381947f9 OK
 assets/spectrum_data.json delivered=096fac24a4890e76 rebuilt=096fac24a4890e76 OK
 assets/tone-spectrum.svg delivered=05a8b39065fb3b3c rebuilt=05a8b39065fb3b3c OK
 assets/tone-spectrum.png delivered=a92cd747b198f1d6 rebuilt=a92cd747b198f1d6 OK
@@ -90,8 +90,8 @@ ruff check tools tests
 - 删除一组改写 → `test_reverse_control_missing_rewrite_detected` 报错
 - 插入 11 位手机号 → `test_reverse_control_phone_detected` 命中
 - 插入品牌词表首项 → `test_reverse_control_brand_detected` 命中
-- 插入「某某科技有限公司」「某某集团」「某某控股」等 6 种真实企业形式 → `test_legal_form_names_fail` 全部命中
-- 10 组带「（虚构示例）」标注的名称 → `test_fictional_names_pass` 全部通过（不误报通用词）
+- 插入「某某科技有限公司」「某某集团」「星海科技有限公司」（无标记）等 6 种真实企业形式 → `test_legal_form_names_fail` 全部命中
+- 10 组带「示例」前缀或「（虚构…）」标记的名称（含「示例星海科技有限公司（虚构）」「星海（虚构示例）」）→ `test_fictional_names_pass` 全部通过
 
 ## 目录结构
 
@@ -114,7 +114,7 @@ ruff check tools tests
 
 ## 数据与保密
 
-- 全部示例为虚构内容，机构与人名统一带「（虚构）」或「（虚构示例）」标注，不引用任何真实品牌作对标。
+- 全部示例为虚构内容，机构与人名统一用「示例…」前缀或「（虚构）」/「（虚构示例）」标注，不引用任何真实品牌作对标。
 - 不包含任何真实个人信息、企业信息、电话或邮箱；不含客户名称。
 - `validation/forbidden_terms.txt` 是校验器的负向对照数据，不进入指南正文；指南对该词表命中 0。
 - 无密钥、无环境变量依赖；项目不包含任何后端服务或数据库连接。
