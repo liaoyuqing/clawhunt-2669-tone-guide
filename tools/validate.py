@@ -26,7 +26,10 @@ SCENES = ["对外宣传", "会员服务通知", "员工内部沟通", "活动推
 
 PHONE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-COMPANY = re.compile(r"[\u4e00-\u9fa5A-Za-z]{2,12}(?:有限公司|有限责任公司|集团|科技|银行|酒店|大厦)")
+# 真实法律实体形式本身就是红线：虚构名不得借用「有限公司/集团/控股/股份」。
+LEGAL_TOKEN = re.compile(r"(?:股份有限公司|有限责任公司|有限公司|集团|控股|股份)")
+# 虚构名必须是「虚构/示例」开头 + 1–8 个名称字符 + 收窄的行业后缀（不给任意词当公司名开绿灯）。
+FICTIONAL = re.compile(r"(?:虚构|示例)[\u4e00-\u9fa5A-Za-z0-9]{1,8}(?:科技|文化|传媒|咨询|实业|工作室)")
 
 
 def section(text: str, start: str, end: str) -> str:
@@ -135,29 +138,32 @@ def check_rewrites(text: str) -> tuple[list[str], dict]:
     return errors, {"rewrite_pairs": len(before)}
 
 
-def check_compliance(text: str) -> tuple[list[str], dict]:
-    errors = []
+def load_terms() -> list[str]:
+    if not TERMS.exists():
+        return []
+    return [t.strip() for t in TERMS.read_text(encoding="utf-8").splitlines() if t.strip()]
+
+
+def check_compliance(text: str, terms: list[str] | None = None) -> tuple[list[str], dict]:
+    """AC4：逐类判红，命中项一律并入 errors（不存在只算不报的分支）。"""
+    terms = load_terms() if terms is None else terms
+    errors: list[str] = []
     phones = PHONE.findall(text)
     emails = EMAIL.findall(text)
-    if phones:
-        errors.append(f"出现电话：{phones}")
-    if emails:
-        errors.append(f"出现邮箱：{emails}")
-    companies = COMPANY.findall(text)
-    bad = [c for c in companies if not (c.startswith("示例") or c.startswith("虚构"))]
-    if bad:
-        errors.append(f"出现非虚构企业名：{bad}")
-    hits = []
-    if TERMS.exists():
-        for term in TERMS.read_text(encoding="utf-8").splitlines():
-            term = term.strip()
-            if term and term in text:
-                hits.append(term)
-    if hits:
-        errors.append(f"出现真实品牌词：{hits}")
+    errors.extend(f"出现电话：{p}" for p in phones)
+    errors.extend(f"出现邮箱：{e}" for e in emails)
+    legal = sorted(set(LEGAL_TOKEN.findall(text)))
+    errors.extend(f"出现法律实体形式：{t}（虚构名不得使用真实企业形式）" for t in legal)
+    hits = [t for t in terms if t in text]
+    errors.extend(f"出现真实品牌词：{t}" for t in hits)
     if "（虚构）" not in text:
         errors.append("缺少「（虚构）」标注")
-    return errors, {"phones": len(phones), "emails": len(emails), "companies": len(companies), "brand_hits": len(hits)}
+    return errors, {
+        "phones": len(phones),
+        "emails": len(emails),
+        "companies": len(FICTIONAL.findall(text)),
+        "brand_hits": len(hits),
+    }
 
 
 def check_files() -> tuple[list[str], dict]:

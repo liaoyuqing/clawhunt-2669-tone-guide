@@ -5,6 +5,8 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("validate", ROOT / "tools" / "validate.py")
 V = importlib.util.module_from_spec(SPEC)
@@ -38,6 +40,7 @@ def test_ac4_no_real_brand_phone_email():
     errors, stats = V.check_compliance(TEXT)
     assert errors == []
     assert stats["phones"] == 0 and stats["emails"] == 0 and stats["brand_hits"] == 0
+    assert stats["companies"] >= 1
 
 
 def test_full_report_passes():
@@ -64,9 +67,40 @@ def test_reverse_control_brand_detected():
     assert stats["brand_hits"] == 1 and errors
 
 
-def test_reverse_control_real_company_detected():
-    errors, _ = V.check_compliance(TEXT + "\n某某科技有限公司\n")
-    assert any("非虚构企业名" in e for e in errors)
+FICTIONAL_NAMES = (
+    "虚构云帆科技",
+    "示例星海文化",
+    "虚构青禾咨询",
+    "示例远山实业",
+    "虚构川行传媒",
+    "示例木野工作室",
+    "虚构北辰科技",
+    "示例清和咨询",
+    "虚构白鹭文化",
+    "示例长风实业",
+)
+
+LEGAL_FORM_NAMES = (
+    "某某科技有限公司",
+    "某某集团",
+    "某某控股",
+    "星辰大海实业有限公司",
+    "华信数据股份有限公司",
+    "恒通文化有限责任公司",
+)
+
+
+@pytest.mark.parametrize("name", FICTIONAL_NAMES)
+def test_fictional_names_pass(name):
+    errors, stats = V.check_compliance(TEXT + f"\n团队隶属于{name}。\n")
+    assert errors == [], errors
+    assert stats["companies"] >= 1
+
+
+@pytest.mark.parametrize("name", LEGAL_FORM_NAMES)
+def test_legal_form_names_fail(name):
+    errors, _ = V.check_compliance(TEXT + f"\n合作方为{name}。\n")
+    assert any("法律实体形式" in e for e in errors), errors
 
 
 def test_artifacts_exist():

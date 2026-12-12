@@ -13,7 +13,7 @@
 | `assets/spectrum_data.json` | 三条轴 × 六个场景的数值数据 |
 | `tools/build_assets.py` | 从 Markdown 生成光谱图与 Word 的脚本 |
 | `tools/validate.py` | 验收标准校验器（AC1–AC4 + 产物检查） |
-| `tests/test_tone_guide.py` | 10 个 pytest 用例，含 4 个反向对照 |
+| `tests/test_tone_guide.py` | 25 个 pytest 用例：10 组虚构名正向、6 组真实企业形式反向、4 个结构反向 |
 | `validation/forbidden_terms.txt` | 负向对照词表，仅用于证明校验器能识别真实品牌词（指南命中 0） |
 | `evidence/` | 构建、校验与测试的真实输出日志 |
 
@@ -24,7 +24,7 @@
 | AC1 | 4 个品牌个性关键词各有定义与 3 组「是 / 不是」对照 | `docs/tone-guide-ch1.md` 第一节，4 个 `###` 小节 × 3 行表格（共 12 组） | `evidence/validate.txt`: `AC1 PASS (keywords=4, pairs=12)` |
 | AC2 | 语气光谱覆盖 3 条轴与 6 类场景，每场景 1 句示范 | 第二节场景位置表（6 行 × 3 个 0–100 数值 + 示范句）；`assets/tone-spectrum.svg/png` 三联图 | `AC2 PASS (scenes=6, axes=3)`；图表由同一张表生成 |
 | AC3 | 写作原则不少于 8 条，改写对照 10 组，全部虚构 | 第三节 10 条原则；第四节 10 组「改写前 / 改写后」 | `AC3 PASS (principles=10)`、`AC3 PASS (rewrite_pairs=10)` |
-| AC4 | 不出现真实品牌名、人名、电话或邮箱 | 全部示例为「示例科技有限公司」「张三（虚构）」等；校验器扫描电话、邮箱、非虚构企业名与品牌词表 | `AC4 PASS (phones=0, emails=0, companies=1, brand_hits=0)` |
+| AC4 | 不出现真实品牌名、人名、电话或邮箱 | 全部示例为「示例星海科技」「张三（虚构）」等；校验器扫描电话、邮箱、法律实体后缀（有限公司/集团/控股/股份）与品牌词表 | `AC4 PASS (phones=0, emails=0, companies=1, brand_hits=0)` |
 
 ## 环境与依赖
 
@@ -52,7 +52,7 @@ python tools/build_assets.py
 assets/spectrum_data.json 1993 bytes
 assets/tone-spectrum.svg 32336 bytes
 assets/tone-spectrum.png 123776 bytes
-docs/tone-guide-ch1.docx 42066 bytes
+docs/tone-guide-ch1.docx 42064 bytes
 ```
 
 ## 校验与测试
@@ -63,14 +63,15 @@ python -m pytest -v
 ruff check tools tests
 ```
 
-实测结果：校验器 5 项全 PASS，pytest `10 passed in 0.16s`，ruff `All checks passed`。
+实测结果：校验器 5 项全 PASS，pytest `25 passed`，ruff `All checks passed`。
 
 反向对照（证明检查会变红，而不是只会显示通过）：
 
 - 删除一组改写 → `test_reverse_control_missing_rewrite_detected` 报错
 - 插入 11 位手机号 → `test_reverse_control_phone_detected` 命中
 - 插入品牌词表首项 → `test_reverse_control_brand_detected` 命中
-- 插入「某某科技有限公司」→ `test_reverse_control_real_company_detected` 命中
+- 插入「某某科技有限公司」「某某集团」「某某控股」等 6 种真实企业形式 → `test_legal_form_names_fail` 全部命中
+- 10 组「虚构/示例 + 名称 + 行业后缀」虚构名 → `test_fictional_names_pass` 全部通过（不误报通用词）
 
 ## 目录结构
 
@@ -83,7 +84,7 @@ ruff check tools tests
 ├─ assets/spectrum_data.json      # 光谱数值
 ├─ tools/build_assets.py          # 生成 Word 与图
 ├─ tools/validate.py              # AC 校验器
-├─ tests/test_tone_guide.py       # 10 个用例
+├─ tests/test_tone_guide.py       # 25 个用例
 ├─ validation/forbidden_terms.txt # 反向对照词表（仅测试数据）
 ├─ evidence/                      # 实测日志
 └─ pyproject.toml                 # ruff / pytest 配置
